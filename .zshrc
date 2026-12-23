@@ -1,27 +1,40 @@
+# Agent shells (Claude Code, Codex, Gemini CLI / Antigravity) load this file too:
+# Claude Code snapshots its aliases, functions and options into every Bash tool call.
+# Prezto's utility module wraps make/diff/grep/... in autoload functions that break
+# there (friction #107), and its directory module sets noclobber. Agents get a plain
+# zsh: no tmux attach, no Prezto, no Powerlevel10k. Your own terminals are unchanged.
+if [[ -n $CLAUDECODE || -n $CODEX_THREAD_ID || -n $CODEX_CI || -n $GEMINI_CLI || -n $ANTIGRAVITY_CONVERSATION_ID ]]; then
+  _agent_shell=1
+else
+  _agent_shell=0
+fi
+
 # Auto-attach to tmux on SSH login
-if [[ -n "$SSH_CONNECTION" && -z "$TMUX" ]]; then
+if (( ! _agent_shell )) && [[ -n "$SSH_CONNECTION" && -z "$TMUX" ]]; then
   tmux attach
 fi
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+if (( ! _agent_shell )) && [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
 # Source Prezto
-if [[ -s "${ZDOTDIR:-$HOME}/.zprezto/init.zsh" ]]; then
+if (( ! _agent_shell )) && [[ -s "${ZDOTDIR:-$HOME}/.zprezto/init.zsh" ]]; then
   source "${ZDOTDIR:-$HOME}/.zprezto/init.zsh"
 fi
 
 # Powerlevel10k prompt (different paths for macOS/Linux)
-if [[ -f "/opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme" ]]; then
+if (( _agent_shell )); then
+  :
+elif [[ -f "/opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme" ]]; then
   source /opt/homebrew/share/powerlevel10k/powerlevel10k.zsh-theme
 elif [[ -f "$HOME/.powerlevel10k/powerlevel10k.zsh-theme" ]]; then
   source "$HOME/.powerlevel10k/powerlevel10k.zsh-theme"
 fi
-[[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
+(( ! _agent_shell )) && [[ -f ~/.p10k.zsh ]] && source ~/.p10k.zsh
 
 # History
 HISTSIZE=50000
